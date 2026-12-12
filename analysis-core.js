@@ -3,6 +3,20 @@
   const aliases={'マタツボミ':'マダツボミ','トドクラー':'トドグラー','ダグドリオ':'ダグトリオ'};
   const ranks={unknown:0,none:0,small:1,medium:2,large:3};
   const modes=['normal','mixed'],gsdNames=['ピッピ','ピクシー','ピィ'];
+  const islandOrder=['ワカクサ本島','シアンの砂浜','トープ洞窟','ウノハナ雪原','ラピスラズリ湖畔','ゴールド旧発電所','アンバー渓谷','ワカクサ本島EX','シアンの砂浜EX'];
+  function sortIslands(names){return [...new Set(names)].sort((a,b)=>{let ai=islandOrder.indexOf(a),bi=islandOrder.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b,'ja')})}
+  function wilson(hits,trials){
+    // NIST/SEMATECH Wilson score interval for a proportion, at 95% confidence.
+    if(!Number.isSafeInteger(trials)||trials<1||!Number.isSafeInteger(hits)||hits<0||hits>trials)return null;
+    const z=1.959963984540054,z2=z*z,p=hits/trials,denominator=1+z2/trials,center=(p+z2/(2*trials))/denominator,half=z*Math.sqrt(p*(1-p)/trials+z2/(4*trials*trials))/denominator;
+    return{low:hits===0?0:Math.max(0,center-half),high:hits===trials?1:Math.min(1,center+half)};
+  }
+  function rarityBounds(value){
+    if(!value||value==='all')return null;
+    if(/^[1-5]$/.test(value))return{min:Number(value),max:Number(value)};
+    if(/^min[2-5]$/.test(value))return{min:Number(value.slice(3)),max:5};
+    throw Error('寝顔レア度を確認してください。');
+  }
   function canonical(value){let name=typeof value==='string'?value.trim().normalize('NFKC').replace(/\(/g,'（').replace(/\)/g,'）'):'';return aliases[name]||name}
   function dateValid(value){if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;let d=new Date(value+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value}
   function offset(date,n){let d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
@@ -61,6 +75,7 @@
     const minPower=options.minPower==null||options.minPower===''?null:powerValue(options.minPower),maxPower=options.maxPower==null||options.maxPower===''?null:powerValue(options.maxPower);
     if(options.minPower!=null&&options.minPower!==''&&minPower===null||options.maxPower!=null&&options.maxPower!==''&&maxPower===null||minPower!==null&&maxPower!==null&&minPower>maxPower)throw Error('ねむけパワーの範囲を確認してください。');
     let bins=new Map(),included=[],excluded={missingPower:0,normalOther:0},uncertain={mode:0,pickup:0,incense:0},totalStars=Array(6).fill(0);
+    let rarity=rarityBounds(options.rarity);if(rarity)excluded.unknownRarity=0;
     for(const r of snapshot.records){
       let researchType=r.sleepType==='特徴なし'?'とくちょうなし':['うとうと','すやすや','ぐっすり','とくちょうなし'].includes(r.sleepType)?r.sleepType:'unknown';
       if(options.sleepType&&researchType!==options.sleepType)continue;
@@ -72,6 +87,10 @@
       if(r.power===null){excluded.missingPower++;continue}
       if(minPower!==null&&r.power<minPower||maxPower!==null&&r.power>maxPower)continue;
       let matches=r.pokemon.filter(p=>p.name===target),count=matches.reduce((n,p)=>n+p.count,0),stars=Array(6).fill(0);matches.forEach(p=>p.stars.forEach((n,i)=>stars[i]+=n));
+      if(rarity){
+        if(stars[0]){excluded.unknownRarity++;continue}
+        stars=stars.map((n,i)=>i>=rarity.min&&i<=rarity.max?n:0);count=stars.reduce((sum,n)=>sum+n,0);
+      }
       let index=Math.floor(r.power/width),bin=bins.get(index);
       if(!bin){bin={index,from:index*width,to:Math.min(Number.MAX_SAFE_INTEGER,(index+1)*width-1),trials:0,hits:0,count:0,stars:Array(6).fill(0),frequencies:new Map()};bins.set(index,bin)}
       bin.frequencies.set(count,(bin.frequencies.get(count)||0)+1);
@@ -80,8 +99,9 @@
       if(!options.summaryOnly)included.push({...r,count,stars,category,pickup:pu});
     }
     let rows=[...bins.values()].sort((a,b)=>a.index-b.index),frequencies=new Map(),trials=rows.reduce((n,b)=>n+b.trials,0),count=rows.reduce((n,b)=>n+b.count,0);
-    rows.forEach(b=>{b.rate=b.hits/b.trials;b.mean=b.count/b.trials;b.distribution=distributionRows(b.frequencies,b.trials);b.frequencies.forEach((n,k)=>frequencies.set(k,(frequencies.get(k)||0)+n));delete b.frequencies});
-    return{target,targetType,bins:rows,records:included,excluded,uncertain,stars:totalStars,trials,hits:rows.reduce((n,b)=>n+b.hits,0),count,mean:trials?count/trials:0,distribution:distributionRows(frequencies,trials)};
+    rows.forEach(b=>{b.rate=b.hits/b.trials;b.mean=b.count/b.trials;b.ci=wilson(b.hits,b.trials);b.distribution=distributionRows(b.frequencies,b.trials);b.frequencies.forEach((n,k)=>frequencies.set(k,(frequencies.get(k)||0)+n));delete b.frequencies});
+    let hits=rows.reduce((n,b)=>n+b.hits,0);
+    return{target,targetType,bins:rows,records:included,excluded,uncertain,stars:totalStars,trials,hits,count,mean:trials?count/trials:0,ci:wilson(hits,trials),distribution:distributionRows(frequencies,trials)};
   }
   function distributionRows(frequencies,trials){
     let keys=[...new Set([0,1,2,...frequencies.keys()])].sort((a,b)=>a-b),max=keys[keys.length-1];
@@ -92,11 +112,26 @@
     let names=[...new Set(snapshot.records.flatMap(r=>r.pokemon.map(p=>p.name)))],rows=[];
     for(const name of names){
       let result=analyze(snapshot,{...options,target:name,summaryOnly:true},master);
-      if(result.count)rows.push({name,trials:result.trials,hits:result.hits,count:result.count,mean:result.mean,rate:result.hits/result.trials,uncertain:result.uncertain});
+      if(result.count)rows.push({name,trials:result.trials,hits:result.hits,count:result.count,mean:result.mean,rate:result.hits/result.trials,uncertain:result.uncertain,ci:result.ci,excluded:result.excluded});
     }
     let sort=['mean','rate','count'].includes(options.sort)?options.sort:'mean';
     rows.sort((a,b)=>b[sort]-a[sort]||b.trials-a.trials||a.name.localeCompare(b.name,'ja'));return rows;
   }
-  const api={canonical,dateValid,makeSnapshot,pickupLevel,sleepCategory,analyze,rank};
+  function audit(snapshot,options={}){
+    const groups=new Map(),details=[];
+    for(const r of snapshot.records){
+      if(options.island&&r.island!==options.island||options.research&&r.research!==Number(options.research)||options.from&&r.date<options.from||options.to&&r.date>options.to)continue;
+      let type=r.sleepType==='特徴なし'?'とくちょうなし':['うとうと','すやすや','ぐっすり','とくちょうなし'].includes(r.sleepType)?r.sleepType:'unknown';
+      if(options.sleepType&&options.sleepType!==type)continue;
+      let stars=r.pokemon.reduce((sum,p)=>sum+p.stars[0],0),missing={power:r.power===null,rarity:stars>0,pickup:!r.pickupKnown,mode:r.mode==='unknown',incense:r.incense==='unknown'||r.incense==='used'&&!r.incensePokemon};
+      if(!groups.has(r.island))groups.set(r.island,{island:r.island,total:0,power:0,rarity:0,pickup:0,mode:0,incense:0,unknownStars:0});
+      let group=groups.get(r.island);group.total++;group.unknownStars+=stars;Object.keys(missing).forEach(key=>group[key]+=missing[key]?1:0);
+      if(Object.values(missing).some(Boolean))details.push({...r,missing,unknownStars:stars});
+    }
+    const order=sortIslands([...groups.keys()]);
+    details.sort((a,b)=>b.date.localeCompare(a.date)||a.research-b.research||a.id.localeCompare(b.id));
+    return{groups:order.map(name=>groups.get(name)),details,total:[...groups.values()].reduce((n,g)=>n+g.total,0)};
+  }
+  const api={canonical,dateValid,makeSnapshot,pickupLevel,sleepCategory,analyze,rank,wilson,audit,islandOrder,sortIslands};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ResearchAnalysis=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
