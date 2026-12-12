@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#167b70"><title>ポケスリ 出現分析</title><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script src="./master-data.js" defer></script><script src="./analysis-core.js" defer></script><script src="./app.js" defer></script></head>
+<body>
+<header><div class="header-inner"><div class="brand"><img src="./icon.svg" width="32" height="32" alt=""><h1>ポケスリ 出現分析</h1></div><label class="import-button">バックアップを読み込む<input id="backupFile" type="file" accept=".json,application/json"></label></div></header>
+<main>
+<section class="source-band"><strong id="sourceName">データ未読込</strong><span id="sourceSummary">0件</span><span class="readonly">読み取り専用</span><p id="importStatus" role="status" aria-live="polite"></p></section>
+<form id="filters">
+<div class="filter-grid"><label>ポケモン検索<input id="pokemonSearch" type="search" autocomplete="off"></label><label>ポケモン<select id="targetPokemon" required><option value="">未選択</option></select></label><label>島<select id="island"><option value="">すべての島</option></select></label><label>パワー帯の幅<select id="bandWidth"><option value="10000000">1,000万</option><option value="50000000" selected>5,000万</option><option value="100000000">1億</option><option value="500000000">5億</option></select></label></div>
+<details id="filterDetails"><summary>比較条件</summary><div class="filter-grid"><label>睡眠条件<select id="condition"><option value="">すべて（参考）</option><option value="normalSame">通常・同タイプ</option><option value="normalBalanced">通常・特徴なし</option><option value="mixedSame">闇鍋・同タイプ</option><option value="mixedOther">闇鍋・別タイプ</option><option value="mixedBalanced">闇鍋・特徴なし</option><option value="unknown">未確認</option></select></label><label>対象ポケモンのPU<select id="pickup"><option value="">すべて（参考）</option><option value="none">PUなし（確認済）</option><option value="small">小PU</option><option value="medium">中PU</option><option value="large">大PU</option><option value="unknown">未確認</option></select></label><label>ポケモンのおこう<select id="incense"><option value="">すべて（参考）</option><option value="none">使用なし（確認済）</option><option value="used">使用あり</option><option value="unknown">未確認</option></select></label><label>リサーチ<select id="research"><option value="">1・2回目</option><option value="1">1回目</option><option value="2">2回目</option></select></label><label>開始日<input id="dateFrom" type="date"></label><label>終了日<input id="dateTo" type="date"></label></div></details>
+<div class="commands"><button type="submit" id="applyFilters" disabled>集計を更新</button><button type="button" id="resetFilters" disabled>条件をリセット</button><span id="dirtyStatus" role="status"></span></div>
+</form>
+<section id="resultArea" hidden>
+<div class="result-heading"><h2 id="resultTitle"></h2><span id="appliedFilters"></span></div>
+<div id="metrics" class="metrics"></div><p id="qualityNotice" class="notice"></p><p id="exclusions" class="muted"></p>
+<section class="result-section"><h3>パワー帯別・1匹以上出会えた割合</h3><div id="frequencyChart"></div></section>
+<section class="result-section"><h3>出現実績と寝顔レアリティ</h3><div class="table-scroll"><table><thead><tr><th>ねむけパワー</th><th>対象回数</th><th>出現した回数</th><th>割合</th><th>合計匹数</th><th>★1</th><th>★2</th><th>★3</th><th>★4</th><th>★5</th><th>星未入力</th></tr></thead><tbody id="resultRows"></tbody></table></div></section>
+<details id="recordDetails" class="result-section"><summary>照合用の記録</summary><div class="table-scroll"><table><thead><tr><th>日付／回</th><th>イベント／島</th><th>ねむけパワー</th><th>対象匹数</th><th>睡眠条件</th><th>PU</th><th>おこう</th></tr></thead><tbody id="recordRows"></tbody></table></div><button type="button" id="moreRecords" hidden>さらに表示</button></details>
+<p class="footnote">入力済みデータの出現実績です。自然出現の確率・出現解禁ラインを示すものではありません。おこう・ボーナス枠は推測で差し引いていません。対象回数20未満の帯は少数データです。未入力のパワー・ポケモン未入力・リサーチなしは対象外です。</p>
+</section>
+</main></body></html>
