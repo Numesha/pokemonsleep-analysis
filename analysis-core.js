@@ -62,6 +62,8 @@
     if(options.minPower!=null&&options.minPower!==''&&minPower===null||options.maxPower!=null&&options.maxPower!==''&&maxPower===null||minPower!==null&&maxPower!==null&&minPower>maxPower)throw Error('ねむけパワーの範囲を確認してください。');
     let bins=new Map(),included=[],excluded={missingPower:0,normalOther:0},uncertain={mode:0,pickup:0,incense:0},totalStars=Array(6).fill(0);
     for(const r of snapshot.records){
+      let researchType=r.sleepType==='特徴なし'?'とくちょうなし':['うとうと','すやすや','ぐっすり','とくちょうなし'].includes(r.sleepType)?r.sleepType:'unknown';
+      if(options.sleepType&&researchType!==options.sleepType)continue;
       if(options.island&&r.island!==options.island||options.research&&r.research!==Number(options.research))continue;
       if(options.from&&r.date<options.from||options.to&&r.date>options.to)continue;
       const category=sleepCategory(r,targetType),pu=pickupLevel(r,target,snapshot.centers);
