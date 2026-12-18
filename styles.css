@@ -3,3 +3,19 @@
 .quick-filters{margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:720px){.quick-filters{grid-template-columns:1fr}}
 .interval-note{display:block;font-size:11px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}.compare-table{table-layout:fixed;white-space:normal}.compare-table th,.compare-table td{overflow-wrap:anywhere;white-space:normal;text-align:left;vertical-align:top;padding:9px 6px}.compare-table th:first-child{width:28%}.compare-table details{margin-top:6px;font-weight:400;font-size:11px}.compare-table details p{margin:8px 0 0}.clear-arm{padding:0;min-height:28px;width:28px;border:0;color:var(--warning);font-size:18px;background:transparent}.quality-tools{display:flex;align-items:end;gap:16px;margin:20px 0 0}.quality-tools label{max-width:260px;flex:1}.interval-method{font-size:12px;color:var(--muted)}.interval-method p{max-width:760px}.interval-method a{color:var(--accent)}#compareMessage{font-size:12px;color:var(--muted)}.view-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.view-switch label{min-width:0;min-height:48px;gap:4px;padding:8px 6px;font-size:12px}.view-switch legend{width:100%}#qualityArea .table-scroll td:first-child{white-space:nowrap}#qualityGroups td:first-child{min-width:140px}
+[hidden]{display:none!important}
+.encounter-row{padding:18px 0;border-bottom:1px solid var(--line)}
+.encounter-heading{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:5px}
+.encounter-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px}
+.encounter-badge{color:var(--text)}
+.encounter-row details{margin-top:10px;font-size:13px}
+.encounter-pokemon{list-style:none;padding:0;margin:10px 0}
+.encounter-pokemon li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:6px 0;border-top:1px solid var(--line)}
+.manual-power{margin:10px 0}
+.manual-power>div{padding-top:12px}
+.result-section>summary{font-size:16px;font-weight:700;padding:10px 0;min-height:44px}
+.result-heading{align-items:flex-start}
+.result-heading>span{font-size:13px;line-height:1.7}
+.view-switch{gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.view-switch label{min-height:44px}
+@media(max-width:600px){.view-switch{display:grid;grid-template-columns:1fr 1fr}.view-switch legend{grid-column:1/-1}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.encounter-heading strong{font-size:15px}}

@@ -74,6 +74,7 @@ function update(){
   if(!snapshot)return;let opt=options();
   if(opt.from&&opt.to&&opt.from>opt.to){$('dirtyStatus').textContent='開始日は終了日以前にしてください。';return}
   if(viewMode==='quality'){extrasRenderAudit(opt);return}
+  if(viewMode==='encounters'){try{renderEncounters(opt)}catch(error){$('dirtyStatus').textContent=error.message}return}
   try{
     if(viewMode==='island'){
       if(!opt.island){$('dirtyStatus').textContent='比較する島を選択してください。';return}
@@ -96,9 +97,10 @@ function setView(mode){
   viewMode=mode;
   document.querySelectorAll('[name=analysisView]').forEach(input=>input.checked=input.value===mode);
   for(const id of ['pokemonSearch','targetPokemon','bandWidth'])$(id).closest('label').hidden=mode==='island';
-  $('targetPokemon').required=mode==='pokemon';$('rankSort').closest('label').hidden=mode!=='island';
+  $('targetPokemon').required=mode==='pokemon'||mode==='encounters';$('rankSort').closest('label').hidden=mode!=='island';
   $('resultArea').hidden=true;$('rankingArea').hidden=true;
   if(typeof extrasSetView==='function')extrasSetView(mode);
+  if(typeof encountersSetView==='function')encountersSetView(mode);
 }
 function initExtraViews(){
   $('filters').insertAdjacentHTML('afterbegin','<fieldset class="view-switch"><legend>分析対象</legend><label><input type="radio" name="analysisView" value="pokemon" checked>ポケモン別</label><label><input type="radio" name="analysisView" value="island">島・パワー帯</label></fieldset>');

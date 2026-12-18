@@ -132,6 +132,24 @@
     details.sort((a,b)=>b.date.localeCompare(a.date)||a.research-b.research||a.id.localeCompare(b.id));
     return{groups:order.map(name=>groups.get(name)),details,total:[...groups.values()].reduce((n,g)=>n+g.total,0)};
   }
-  const api={canonical,dateValid,makeSnapshot,pickupLevel,sleepCategory,analyze,rank,wilson,audit,islandOrder,sortIslands};
+  function encounters(snapshot,options,master){
+    const target=canonical(options.target),rarity=rarityBounds(options.rarity),targetType=master.typeMap[target]||'',min=options.minPower==null||options.minPower===''?null:powerValue(options.minPower),max=options.maxPower==null||options.maxPower===''?null:powerValue(options.maxPower);
+    if(options.minPower!=null&&options.minPower!==''&&min===null||options.maxPower!=null&&options.maxPower!==''&&max===null||min!==null&&max!==null&&min>max)throw Error('ねむけパワーの範囲を確認してください。');
+    let rows=[];
+    for(const r of snapshot.records){
+      if(options.island&&r.island!==options.island||options.research&&r.research!==Number(options.research)||options.from&&r.date<options.from||options.to&&r.date>options.to)continue;
+      let type=r.sleepType==='特徴なし'?'とくちょうなし':['うとうと','すやすや','ぐっすり','とくちょうなし'].includes(r.sleepType)?r.sleepType:'unknown';
+      if(options.sleepType&&options.sleepType!==type)continue;
+      let pickup=pickupLevel(r,target,snapshot.centers),category=sleepCategory(r,targetType);
+      if(options.condition&&category!==options.condition||options.pickup&&(options.pickup==='any'?!['small','medium','large'].includes(pickup):options.pickup!==pickup)||options.incense&&options.incense!==r.incense)continue;
+      if((min!==null||max!==null)&&r.power===null||min!==null&&r.power<min||max!==null&&r.power>max)continue;
+      let matches=r.pokemon.filter(p=>p.name===target),stars=Array(6).fill(0);matches.forEach(p=>p.stars.forEach((n,i)=>stars[i]+=n));
+      let count=stars.reduce((sum,n)=>sum+n,0),matched=rarity?stars.reduce((sum,n,i)=>sum+(i>=rarity.min&&i<=rarity.max?n:0),0):count;
+      if(matched)rows.push({...r,count,matched,stars,pickup,category});
+    }
+    rows.sort((a,b)=>options.encounterSort==='date'?b.date.localeCompare(a.date)||a.research-b.research:(a.power??Infinity)-(b.power??Infinity)||b.date.localeCompare(a.date)||a.research-b.research);
+    return rows;
+  }
+  const api={canonical,dateValid,makeSnapshot,pickupLevel,sleepCategory,analyze,rank,wilson,audit,islandOrder,sortIslands,encounters};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ResearchAnalysis=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
