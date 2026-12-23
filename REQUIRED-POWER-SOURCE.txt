@@ -1,0 +1,18 @@
+Required drowsy power reference data
+
+Source: RaenonX Pokemon Sleep Info
+https://pks.raenonx.cc/ja/sleepdex/lookup
+https://pks.raenonx.cc/ja/docs/view/help/sleep-styles
+https://pks.raenonx.cc/ja/docs/view/site/credits
+Retrieved: 2026-12-23 (Asia/Tokyo)
+
+Only published sleep-style reference values and their settled/estimated status
+are retained. The app does not fetch external data at runtime.
+Legacy SPO reference values are multiplied by 38000, following the source's
+documentation. Normal fields, Greengrass EX and Cyan EX are separate groups.
+Missing, ambiguous or unsupported values stay unknown. No normal-field value
+is substituted for an EX value. Values are not backdated to historical research.
+
+This snapshot is a reference, not an official game specification. No final-slot
+classification or reward calculation is performed. Incense/camp markings affect
+only this reference sum, not recorded appearances or existing statistics.

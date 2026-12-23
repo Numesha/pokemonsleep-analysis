@@ -34,7 +34,7 @@
         if(!dateValid(d.date)){issues.invalidDates++;return}
         d.researches.slice(0,2).forEach((r,ri)=>{
           if(!r||typeof r!=='object')return;
-          let pokemon=[];
+          let pokemon=[],powerPokemon=[];
           for(const p of Array.isArray(r.pokemon)?r.pokemon:[]){
             if(!p||typeof p!=='object')continue;
             let name=canonical(p.name),count=p.count==null?1:Number(p.count);
@@ -42,12 +42,13 @@
             let stars=Array(6).fill(0),ratings=Array.isArray(p.rarities)?p.rarities:[];stars[0]=count;
             for(let i=0;i<Math.min(count,ratings.length);i++){let value=ratings[i];if(Number.isInteger(value)&&value>=1&&value<=5){stars[value]++;stars[0]--}}
             pokemon.push({name,count,stars,sleepType:master.typeMap[name]||p.sleepType||''});
+            powerPokemon.push({name,count,rarities:ratings.slice(0,count),...(Array.isArray(p.powerSources)?{powerSources:p.powerSources.slice(0,count).map(s=>s==='incense'||s==='camp'?s:null)}:{})});
           }
           if(!pokemon.length||r.sleepType==='リサーチなし')return;
           let duplicateKey=d.date+'|'+ri,duplicate=seen.has(duplicateKey);if(duplicate)issues.duplicates++;seen.add(duplicateKey);
           let modeValue=Object.hasOwn(d,'encounterMode')?d.encounterMode:e.encounterMode;
           let incenseStatus=['none','used'].includes(r.pokemonIncense?.status)?r.pokemonIncense.status:'unknown';
-          records.push({id:ei+':'+di+':'+ri,event:String(e.name||'イベント'),island:String(e.island||'島不明'),date:d.date,research:ri+1,sleepType:r.sleepType||'未確認',mode:modes.includes(modeValue)?modeValue:'unknown',power:powerValue(r.drowsyPower),pokemon,pickupRows,pickupKnown,incense:incenseStatus,incensePokemon:canonical(r.pokemonIncense?.pokemon),duplicate});
+          records.push({id:ei+':'+di+':'+ri,event:String(e.name||'イベント'),island:String(e.island||'島不明'),date:d.date,research:ri+1,sleepType:r.sleepType||'未確認',mode:modes.includes(modeValue)?modeValue:'unknown',power:powerValue(r.drowsyPower),pokemon,powerPokemon,pickupRows,pickupKnown,incense:incenseStatus,incensePokemon:canonical(r.pokemonIncense?.pokemon),duplicate});
         });
       });
     });
