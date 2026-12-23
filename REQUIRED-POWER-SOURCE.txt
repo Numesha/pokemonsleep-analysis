@@ -13,6 +13,13 @@ documentation. Normal fields, Greengrass EX and Cyan EX are separate groups.
 Missing, ambiguous or unsupported values stay unknown. No normal-field value
 is substituted for an EX value. Values are not backdated to historical research.
 
+Rechecked 2026-12-23: Ditto four-star styles retain their individual public IDs,
+Japanese names and separate normal/EX reference values. Only an explicit per-
+individual selection resolves the previously ambiguous Ditto four-star entry.
+Mewtwo five-star remains unsupported for this reference calculation.
+Salamence three/four-star and Flygon, Crustle, Whimsicott, Hisuian Arcanine and
+Frosmoth four-star have public style records but no published power reference.
+
 This snapshot is a reference, not an official game specification. No final-slot
 classification or reward calculation is performed. Incense/camp markings affect
 only this reference sum, not recorded appearances or existing statistics.

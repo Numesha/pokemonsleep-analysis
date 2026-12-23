@@ -42,7 +42,7 @@
             let stars=Array(6).fill(0),ratings=Array.isArray(p.rarities)?p.rarities:[];stars[0]=count;
             for(let i=0;i<Math.min(count,ratings.length);i++){let value=ratings[i];if(Number.isInteger(value)&&value>=1&&value<=5){stars[value]++;stars[0]--}}
             pokemon.push({name,count,stars,sleepType:master.typeMap[name]||p.sleepType||''});
-            powerPokemon.push({name,count,rarities:ratings.slice(0,count),...(Array.isArray(p.powerSources)?{powerSources:p.powerSources.slice(0,count).map(s=>s==='incense'||s==='camp'?s:null)}:{})});
+            powerPokemon.push({name,count,rarities:ratings.slice(0,count),...(Array.isArray(p.sleepStyleIds)?{sleepStyleIds:p.sleepStyleIds.slice(0,count)}:{}),...(Array.isArray(p.powerSources)?{powerSources:p.powerSources.slice(0,count).map(s=>s==='incense'||s==='camp'?s:null)}:{})});
           }
           if(!pokemon.length||r.sleepType==='リサーチなし')return;
           let duplicateKey=d.date+'|'+ri,duplicate=seen.has(duplicateKey);if(duplicate)issues.duplicates++;seen.add(duplicateKey);
