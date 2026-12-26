@@ -1,5 +1,12 @@
 Required drowsy power reference data
 
+2026-12-26 追補（利用者提供のRaenonX画面画像・通常島のみ・推定参考値）
+ボーマンダ ★3: 250,800,000 / https://pks.raenonx.cc/ja/pokedex/373
+ボーマンダ ★4: 302,290,000 / https://pks.raenonx.cc/ja/pokedex/373
+フライゴン ★4: 250,838,000 / https://pks.raenonx.cc/ja/pokedex/330
+イワパレス ★4: 236,284,000 / https://pks.raenonx.cc/ja/pokedex/558
+EX島の不明値、他の未確認値は変更していません。
+
 Source: RaenonX Pokemon Sleep Info
 https://pks.raenonx.cc/ja/sleepdex/lookup
 https://pks.raenonx.cc/ja/docs/view/help/sleep-styles
